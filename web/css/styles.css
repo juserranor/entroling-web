@@ -76,12 +76,13 @@ sub { font-size: .7em; }
 
 /* menú compacto: solo íconos, como el mini-guide de YouTube */
 body.menu-mini .lateral { width: var(--ancho-mini); padding: .8rem .35rem; }
-body.menu-mini .pestana { flex-direction: column; gap: .25rem; padding: .7rem .2rem; font-size: .66rem; text-align: center; }
+body.menu-mini .pestana { justify-content: center; padding: .75rem 0; }
+body.menu-mini .pestana span { display: none; }
 body.menu-mini .contenido { margin-left: var(--ancho-mini); }
 
 /* ---------- Secciones (cambio seco, sin animación) ---------- */
 .contenedor { width: min(900px, 100% - 3rem); margin-inline: auto; }
-main { padding: 2rem 0 3.5rem; }
+main { padding: 2rem 0 4rem; }
 .seccion { display: none; }
 .seccion.activa { display: block; }
 
@@ -247,6 +248,7 @@ textarea::placeholder { color: var(--medio); opacity: .7; }
   }
   .pestana, body.menu-mini .pestana { flex-direction: column; gap: .15rem; padding: .35rem .2rem; font-size: .66rem; text-align: center; justify-content: center; }
   .pestana.activa { background: transparent; color: var(--profundo); }
+  body.menu-mini .pestana span { display: inline; }
   .contenido, body.menu-mini .contenido { margin-left: 0; padding-bottom: 62px; }
   .res-metricas, .huffman-resumen { grid-template-columns: 1fr 1fr; }
   .res-metricas .metrica:nth-child(3), .huffman-resumen .metrica:nth-child(3) { border-left: 0; }
