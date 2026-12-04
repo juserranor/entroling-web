@@ -8,10 +8,10 @@
 
 const ALFABETO = "abcdefghijklmnopqrstuvwxyz ";
 const M = ALFABETO.length; // 27
-// Paleta Nebula, de claro a oscuro
-const PALETA = ["#FBE4D8", "#DFB6B2", "#854F6C", "#522B5B", "#2B124C", "#190019"];
-const C = { fondo: "#FFF8F4", suave: "#DFB6B2", acento: "#854F6C", medio: "#522B5B", profundo: "#2B124C", tinta: "#190019", claro: "#FBE4D8" };
-const SERIES = ["#2B124C", "#854F6C", "#522B5B", "#C08A8E", "#190019"];
+// Paleta azul (#F3F8FD #D0E1F2 #9FC0E3 #6E9ECC) + dos azules oscuros derivados para texto y contraste
+const PALETA = ["#F3F8FD", "#D0E1F2", "#9FC0E3", "#6E9ECC", "#2F5A86", "#142536"];
+const C = { fondo: "#FFFFFF", suave: "#9FC0E3", acento: "#6E9ECC", medio: "#4B6A88", profundo: "#2F5A86", tinta: "#142536", claro: "#F3F8FD" };
+const SERIES = ["#142536", "#2F5A86", "#6E9ECC", "#4B6A88", "#9FC0E3"];
 const GUIONES = ["", "6 3", "2 3", "8 3 2 3", "1 2"];
 
 const estado = {
@@ -153,7 +153,7 @@ function colorEscala(t) {
   const a = PAL_RGB[i], b = PAL_RGB[i + 1];
   return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(",")})`;
 }
-const textoSobre = (t) => (t > 0.45 ? C.claro : C.tinta);
+const textoSobre = (t) => (t > 0.55 ? C.claro : C.tinta);
 
 /* ------------------------------------------------------------------ gráficos SVG */
 const NS = "http://www.w3.org/2000/svg";
@@ -185,7 +185,7 @@ function barrasH(cont, items, { formato = (v) => fmt(v, 3), max } = {}) {
   items.forEach((it, i) => {
     const y = 6 + i * fila, w = Math.max(2, (it.valor / vmax) * ancho);
     txt(s, izq - 10, y + 18, it.etiqueta, { "text-anchor": "end", class: it.destacado ? "etq-fuerte" : "" });
-    el("rect", { x: izq, y: y + 4, width: w, height: fila - 12, rx: (fila - 12) / 2, fill: it.destacado ? C.profundo : C.suave, class: "barra", "data-tip": esc(it.tip ?? `${it.etiqueta}: ${formato(it.valor)}`) }, s);
+    el("rect", { x: izq, y: y + 4, width: w, height: fila - 12, rx: 2, fill: it.destacado ? C.profundo : C.suave, class: "barra", "data-tip": esc(it.tip ?? `${it.etiqueta}: ${formato(it.valor)}`) }, s);
     txt(s, izq + w + 8, y + 18, formato(it.valor), { class: it.destacado ? "etq-fuerte" : "" });
   });
   cont.replaceChildren(s); conTooltip(cont);
@@ -203,7 +203,7 @@ function barrasV(cont, etiquetas, valores, { formato = (v) => pct(v, 2) } = {}) 
   }
   valores.forEach((v, i) => {
     const h = (v / vmax) * alto, x = izq + i * ancho;
-    el("rect", { x: x + 2, y: arriba + alto - h, width: ancho - 4, height: h, rx: 4, fill: C.acento, class: "barra", "data-tip": `${simbolo(etiquetas[i])}: ${formato(v)} · I = ${fmt(-Math.log2(v), 2)} bits` }, s);
+    el("rect", { x: x + 2, y: arriba + alto - h, width: ancho - 4, height: h, rx: 1, fill: C.acento, class: "barra", "data-tip": `${simbolo(etiquetas[i])}: ${formato(v)} · I = ${fmt(-Math.log2(v), 2)} bits` }, s);
     txt(s, x + ancho / 2, H - 8, simbolo(etiquetas[i]), { "text-anchor": "middle" });
   });
   txt(s, 2, 10, "%");
@@ -256,7 +256,7 @@ function mapaCalor(cont, matriz, filas, columnas, { formato = (v) => fmt(v, 3), 
     txt(s, izq - 8, arriba + i * cel + cel / 2 + 4, f, { "text-anchor": "end", style: `font-size:${Math.min(12, cel * .55)}px` });
     columnas.forEach((c, j) => {
       const v = matriz[i][j], t = v == null ? 0 : (tr(v) - a) / (b - a || 1);
-      el("rect", { x: izq + j * cel + 1, y: arriba + i * cel + 1, width: cel - 2, height: cel - 2, rx: Math.min(8, cel / 4), fill: colorEscala(t), class: "celda", "data-tip": esc(tipFn ? tipFn(i, j, v) : `${f} → ${c}: ${formato(v)}`) }, s);
+      el("rect", { x: izq + j * cel + 1, y: arriba + i * cel + 1, width: cel - 2, height: cel - 2, rx: 2, fill: colorEscala(t), class: "celda", "data-tip": esc(tipFn ? tipFn(i, j, v) : `${f} → ${c}: ${formato(v)}`) }, s);
       if (mostrarValores) txt(s, izq + j * cel + cel / 2, arriba + i * cel + cel / 2 + 4, formato(v), { "text-anchor": "middle", style: `fill:${textoSobre(t)};font-size:${Math.min(13, cel * .26)}px` });
     });
   });
@@ -495,7 +495,7 @@ function pintarExperimentos(reiniciar) {
   const L = E.longitudes, K = E.ordenes;
   const valor = (n, k, campo) => E.resultados.find((r) => r.n === n && r.k === k)[campo];
   const series = K.map((k) => ({ nombre: `k = ${k}`, valores: L.map((n) => valor(n, k, "exactitud") * 100) }));
-  if (E.huffman && E.huffman.length) series.push({ nombre: "Huffman (práctico)", valores: E.huffman.map((h) => h.exactitud * 100), color: "#C08A8E", guion: "1 3" });
+  if (E.huffman && E.huffman.length) series.push({ nombre: "Huffman (práctico)", valores: E.huffman.map((h) => h.exactitud * 100), color: "#9FC0E3", guion: "1 3" });
   const ymin = Math.floor(Math.min(...series.flatMap((s) => s.valores)) / 10) * 10;
   lineas($("#grafico-exactitud"), L.map(String), series, { ymin, ymax: 100, divisiones: Math.max(1, (100 - ymin) / 10), formatoY: (v) => fmt(v, 0) + "%", etiquetaX: "longitud del texto n [caracteres]", formatoTip: (v) => fmt(v, 1) + " %" });
   lineas($("#grafico-margen"), L.map(String), K.map((k) => ({ nombre: `k = ${k}`, valores: L.map((n) => valor(n, k, "margen_promedio")) })),
@@ -528,12 +528,28 @@ function pintarConfusion() {
 }
 
 /* ================================================================== NAVEGACIÓN E INICIO */
+let temporizadorPestana;
 function irA(tab) {
   if (!document.getElementById(tab)) tab = "clasificar";
-  $$(".seccion").forEach((s) => s.classList.toggle("activa", s.id === tab));
   $$(".pestana").forEach((p) => p.classList.toggle("activa", p.dataset.tab === tab));
   if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
-  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  // Cambio seco: se oculta la sección actual y la nueva aparece tras una pausa mínima
+  clearTimeout(temporizadorPestana);
+  $$(".seccion").forEach((s) => s.classList.remove("activa"));
+  window.scrollTo(0, 0);
+  temporizadorPestana = setTimeout(() => {
+    $$(".seccion").forEach((s) => s.classList.toggle("activa", s.id === tab));
+  }, 70);
+  if (window.matchMedia("(max-width: 900px)").matches) document.body.classList.remove("menu-abierto");
+}
+
+function initMenu() {
+  const boton = $("#menu");
+  boton.addEventListener("click", () => {
+    const movil = window.matchMedia("(max-width: 900px)").matches;
+    document.body.classList.toggle(movil ? "menu-abierto" : "menu-mini");
+    boton.setAttribute("aria-expanded", movil ? document.body.classList.contains("menu-abierto") : !document.body.classList.contains("menu-mini"));
+  });
 }
 
 async function iniciar() {
@@ -547,6 +563,7 @@ async function iniciar() {
   }
   $$("[data-tab]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); irA(b.dataset.tab); }));
   window.addEventListener("hashchange", () => irA(location.hash.slice(1)));
+  initMenu();
   initClasificar();
   initFuentes();
   initExperimentos();

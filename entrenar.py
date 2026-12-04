@@ -75,15 +75,15 @@ def figuras(exp_idioma: dict, exp_autor: dict, fuentes: dict) -> None:
     except ImportError:
         print("  (matplotlib no instalado: se omiten las figuras)")
         return
-    # Paleta Nebula (misma que la web)
+    # Paleta azul (misma que la web)
     plt.rcParams.update({
-        "figure.facecolor": "#FFF8F4", "axes.facecolor": "#FFF8F4",
-        "axes.edgecolor": "#DFB6B2", "axes.labelcolor": "#522B5B",
-        "xtick.color": "#854F6C", "ytick.color": "#854F6C",
-        "text.color": "#190019", "grid.color": "#DFB6B2",
+        "figure.facecolor": "#FFFFFF", "axes.facecolor": "#FFFFFF",
+        "axes.edgecolor": "#9FC0E3", "axes.labelcolor": "#4B6A88",
+        "xtick.color": "#4B6A88", "ytick.color": "#4B6A88",
+        "text.color": "#142536", "grid.color": "#D0E1F2",
         "legend.frameon": False, "axes.spines.top": False, "axes.spines.right": False,
     })
-    colores = ["#DFB6B2", "#854F6C", "#522B5B", "#2B124C"]
+    colores = ["#9FC0E3", "#6E9ECC", "#2F5A86", "#142536"]
     for exp, nombre, titulo in [(exp_idioma, "exactitud_idioma.png", "Identificación de idioma"),
                                 (exp_autor, "exactitud_autor.png", "Atribución de autoría")]:
         fig, ax = plt.subplots(figsize=(6.5, 4))
@@ -103,7 +103,7 @@ def figuras(exp_idioma: dict, exp_autor: dict, fuentes: dict) -> None:
         plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(6.5, 4))
-    for (clave, f), c in zip(fuentes.items(), ["#190019", "#2B124C", "#522B5B", "#854F6C", "#C08A8E"]):
+    for (clave, f), c in zip(fuentes.items(), ["#142536", "#2F5A86", "#4B6A88", "#6E9ECC", "#9FC0E3"]):
         F = f["medidas"]["F"]
         ax.plot(range(-1, len(F)), [H0] + F, "o-", label=f["nombre"], color=c)
     ax.set_xticks(range(-1, ORDEN_MAX + 1), ["H0"] + [f"F{k}" for k in range(ORDEN_MAX + 1)])

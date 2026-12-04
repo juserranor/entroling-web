@@ -9,31 +9,46 @@
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <meta name="theme-color" content="#FBE4D8">
+  <meta name="theme-color" content="#F3F8FD">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header class="cabecera">
-    <div class="contenedor cabecera__fila">
-      <a class="marca" href="#clasificar" data-tab="clasificar">
-        <img class="marca__logo" src="img/logo-e.png" alt="Logo de EntroLing" width="40" height="40">
-        <span>
-          <strong>EntroLing</strong>
-          <small>Idioma y autoría por entropía</small>
-        </span>
-      </a>
-      <nav class="pestanas" aria-label="Secciones">
-        <button class="pestana activa" data-tab="clasificar">Clasificar</button>
-        <button class="pestana" data-tab="fuentes">Explorar fuentes</button>
-        <button class="pestana" data-tab="experimentos">Experimentos</button>
-        <button class="pestana" data-tab="teoria">Teoría</button>
-      </nav>
-    </div>
+  <header class="barra-superior">
+    <button class="menu" id="menu" type="button" aria-label="Mostrar u ocultar el menú" aria-expanded="true">
+      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <a class="marca" href="#clasificar" data-tab="clasificar">
+      <img class="marca__logo" src="img/logo-e.png" alt="Logo de EntroLing" width="34" height="34">
+      <span>
+        <strong>EntroLing</strong>
+        <small>Idioma y autoría por entropía</small>
+      </span>
+    </a>
   </header>
 
+  <nav class="lateral" aria-label="Secciones">
+      <button class="pestana activa" data-tab="clasificar" title="Clasificar">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="17.5" cy="16.5" r="3"/><path d="m19.7 18.7 2.3 2.3"/></svg>
+        <span>Clasificar</span>
+      </button>
+      <button class="pestana" data-tab="fuentes" title="Explorar fuentes">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>Explorar fuentes</span>
+      </button>
+      <button class="pestana" data-tab="experimentos" title="Experimentos">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>
+        <span>Experimentos</span>
+      </button>
+      <button class="pestana" data-tab="teoria" title="Teoría">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+        <span>Teoría</span>
+      </button>
+  </nav>
+
+  <div class="contenido">
   <main class="contenedor">
     <!-- ======================= CLASIFICAR ======================= -->
     <section id="clasificar" class="seccion activa">
@@ -250,6 +265,7 @@
       <p class="tenue">Corpus: Project Gutenberg (dominio público). Todo el cálculo ocurre en tu navegador.</p>
     </div>
   </footer>
+  </div>
 
   <div id="cargando" class="cargando"><div class="spinner"></div><span>Cargando modelos…</span></div>
   <div id="tooltip" class="tooltip" role="tooltip"></div>
