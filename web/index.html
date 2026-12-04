@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EntroLing · Idioma y autoría por entropía</title>
+  <meta name="description" content="Identificación de idioma y atribución de autoría mediante entropía cruzada y divergencia de Kullback-Leibler. Proyecto de Teoría de la Información, UNAL.">
+  <link rel="icon" href="img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="theme-color" content="#06141B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera__fila">
+      <a class="marca" href="#clasificar" data-tab="clasificar">
+        <img class="marca__logo" src="img/logo-e.png" alt="Logo de EntroLing" width="40" height="40">
+        <span>
+          <strong>EntroLing</strong>
+          <small>Idioma y autoría por entropía</small>
+        </span>
+      </a>
+      <nav class="pestanas" aria-label="Secciones">
+        <button class="pestana activa" data-tab="clasificar">Clasificar</button>
+        <button class="pestana" data-tab="fuentes">Explorar fuentes</button>
+        <button class="pestana" data-tab="experimentos">Experimentos</button>
+        <button class="pestana" data-tab="teoria">Teoría</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <!-- ======================= CLASIFICAR ======================= -->
+    <section id="clasificar" class="seccion activa">
+      <div class="intro">
+        <h1>¿En qué idioma está y quién lo escribió?</h1>
+        <p>Escribe o sube un texto. EntroLing mide cuántos <b>bits por símbolo</b> necesita el modelo de n-gramas de cada idioma (o autor) para describirlo y elige el que lo hace con menos:
+          <span class="formula">L̂ = arg min<sub>k</sub> Ĥ(x; M<sub>k</sub>)</span></p>
+      </div>
+
+      <div class="rejilla rejilla--clasificar">
+        <div class="panel">
+          <div class="controles">
+            <div class="segmentado" role="radiogroup" aria-label="Tarea">
+              <button class="seg activo" data-modo="idioma" role="radio" aria-checked="true">Idioma</button>
+              <button class="seg" data-modo="autor" role="radio" aria-checked="false">Autor (español)</button>
+            </div>
+            <label class="selector">Orden del modelo
+              <select id="orden">
+                <option value="0">k = 0 · unigramas</option>
+                <option value="1">k = 1 · bigramas</option>
+                <option value="2" selected>k = 2 · trigramas</option>
+                <option value="3">k = 3 · tetragramas</option>
+              </select>
+            </label>
+          </div>
+
+          <textarea id="entrada" rows="9" placeholder="Pega aquí un texto en español, inglés, portugués, francés o alemán…"></textarea>
+
+          <div class="acciones">
+            <label class="boton boton--secundario" for="archivo">Subir .txt</label>
+            <input type="file" id="archivo" accept=".txt,text/plain" hidden>
+            <button class="boton boton--secundario" id="limpiar" type="button">Limpiar</button>
+            <span class="contador" id="contador">0 caracteres útiles</span>
+            <button class="boton" id="analizar" type="button">Analizar texto</button>
+          </div>
+
+          <div class="ejemplos">
+            <span>Ejemplos (obras de prueba, no vistas al entrenar):</span>
+            <div id="lista-ejemplos" class="chips"></div>
+          </div>
+        </div>
+
+        <div class="panel panel--resultado" id="resultado" aria-live="polite">
+          <div class="vacio">
+            <div class="vacio__icono">∑</div>
+            <p>El resultado aparecerá aquí.</p>
+            <p class="tenue">Con unas 50–100 letras la identificación de idioma ya es muy confiable; la autoría necesita miles.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rejilla rejilla--2" id="detalle" hidden>
+        <div class="panel">
+          <h3>Entropía cruzada por modelo <span class="tenue">[bits/símbolo]</span></h3>
+          <div id="grafico-entropias" class="grafico"></div>
+          <p class="nota">Barra más corta = el modelo describe el texto con menos bits. La diferencia con el segundo es el <b>margen de decisión</b>.</p>
+        </div>
+        <div class="panel">
+          <h3 id="titulo-huffman">Bits al codificar con Huffman de cada idioma</h3>
+          <div id="grafico-huffman" class="grafico"></div>
+          <p class="nota" id="nota-huffman">Versión “práctica” de la regla: el código de Huffman diseñado para el idioma correcto produce, en promedio, el mensaje más corto (se gastan D(p‖q) bits extra por símbolo con un código ajeno).</p>
+        </div>
+        <div class="panel panel--ancho">
+          <h3>Texto coloreado por información propia <span class="tenue">I(x) = −log₂ p(x | contexto)</span></h3>
+          <div class="leyenda-calor"><span>0 bits</span><div class="barra-calor"></div><span>≥ 10 bits</span></div>
+          <div id="texto-coloreado" class="texto-coloreado"></div>
+          <p class="nota">Según el modelo ganador. Las letras predecibles (oscuras) aportan poca información; las sorprendentes (claras), mucha. Pasa el cursor sobre una letra para ver su valor.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= FUENTES ======================= -->
+    <section id="fuentes" class="seccion">
+      <div class="intro">
+        <h1>Explorar las fuentes</h1>
+        <p>Cada idioma (o autor) se modela como una <b>fuente discreta con memoria</b> sobre un alfabeto de 27 símbolos (a–z y espacio). Estas son sus medidas, estimadas del corpus de entrenamiento de Project Gutenberg.</p>
+      </div>
+      <div class="controles controles--barra">
+        <div class="segmentado" id="fuentes-tipo">
+          <button class="seg activo" data-tipo="idiomas">Idiomas</button>
+          <button class="seg" data-tipo="autores">Autores</button>
+        </div>
+        <label class="selector">Fuente
+          <select id="fuente-sel"></select>
+        </label>
+      </div>
+
+      <div class="panel">
+        <h3>Entropías condicionales y redundancia</h3>
+        <div class="tabla-envoltura"><table id="tabla-entropias" class="tabla"></table></div>
+        <p class="nota">H₀ = log₂ 27 ≈ 4,755 bits. F<sub>k</sub> = H(X<sub>n</sub> | X<sub>n−k</sub>…X<sub>n−1</sub>) decrece con k: la memoria reduce la incertidumbre. R = 1 − F₃/H₀. I = F₀ − F₁ es la información mutua entre letras consecutivas.</p>
+      </div>
+
+      <div class="rejilla rejilla--2">
+        <div class="panel">
+          <h3>F<sub>k</sub> por orden</h3>
+          <div id="grafico-fk" class="grafico"></div>
+        </div>
+        <div class="panel">
+          <h3>Frecuencia de letras · <span id="nombre-fuente-hist"></span></h3>
+          <div id="grafico-hist" class="grafico"></div>
+        </div>
+        <div class="panel">
+          <h3>Divergencia de Kullback-Leibler D(p<sub>fila</sub> ‖ p<sub>columna</sub>)</h3>
+          <div id="grafico-kl" class="grafico"></div>
+          <p class="nota">Bits extra por símbolo al codificar la fuente de la fila con un código óptimo para la columna. Fíjate en que la matriz no es simétrica.</p>
+        </div>
+        <div class="panel">
+          <h3>Bigramas p(x | s) · <span id="nombre-fuente-bi"></span></h3>
+          <div id="grafico-bigramas" class="grafico"></div>
+          <p class="nota">Fila: letra anterior s. Columna: letra siguiente x. “␣” es el espacio.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Código de Huffman · <span id="nombre-fuente-huff"></span></h3>
+        <div class="huffman-resumen" id="huffman-resumen"></div>
+        <div class="rejilla rejilla--huff">
+          <div class="tabla-envoltura tabla-envoltura--alta"><table id="tabla-huffman" class="tabla tabla--compacta"></table></div>
+          <div id="arbol-huffman" class="arbol"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= EXPERIMENTOS ======================= -->
+    <section id="experimentos" class="seccion">
+      <div class="intro">
+        <h1>Experimentos</h1>
+        <p>Fragmentos aleatorios tomados de obras de <b>prueba</b> (distintas a las de entrenamiento), clasificados con modelos de orden k = 0…3.</p>
+      </div>
+      <div class="controles controles--barra">
+        <div class="segmentado" id="exp-tipo">
+          <button class="seg activo" data-tipo="idioma">Idioma</button>
+          <button class="seg" data-tipo="autor">Autoría</button>
+        </div>
+      </div>
+      <div class="rejilla rejilla--2">
+        <div class="panel">
+          <h3>Exactitud vs. longitud del texto</h3>
+          <div id="grafico-exactitud" class="grafico"></div>
+        </div>
+        <div class="panel">
+          <h3>Margen de decisión promedio <span class="tenue">[bits/símbolo]</span></h3>
+          <div id="grafico-margen" class="grafico"></div>
+        </div>
+        <div class="panel">
+          <div class="titulo-con-controles">
+            <h3>Matriz de confusión</h3>
+            <div class="mini-controles">
+              <label>n <select id="conf-n"></select></label>
+              <label>k <select id="conf-k"></select></label>
+            </div>
+          </div>
+          <div id="grafico-confusion" class="grafico"></div>
+          <p class="nota">Filas: clase verdadera. Columnas: clase predicha.</p>
+        </div>
+        <div class="panel">
+          <h3>Tabla de exactitud [%]</h3>
+          <div class="tabla-envoltura"><table id="tabla-exactitud" class="tabla"></table></div>
+          <p class="nota" id="nota-exp"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= TEORÍA ======================= -->
+    <section id="teoria" class="seccion">
+      <div class="intro">
+        <h1>La teoría detrás</h1>
+        <p>Todo el método sale de unas pocas definiciones de Shannon (1948) y de Kullback y Leibler (1951). No hay redes neuronales.</p>
+      </div>
+      <div class="rejilla rejilla--teoria">
+        <article class="panel tarjeta-teoria">
+          <h3>Información propia</h3>
+          <div class="ecuacion">I(x) = −log₂ p(x)</div>
+          <p>Un símbolo improbable “sorprende” más y aporta más bits. En español la <i>e</i> (p ≈ 0,13) aporta ≈ 2,9 bits; la <i>w</i>, más de 10.</p>
+        </article>
+        <article class="panel tarjeta-teoria">
+          <h3>Entropía</h3>
+          <div class="ecuacion">H(X) = −∑ p(x) log₂ p(x)</div>
+          <p>Información promedio por símbolo. Su máximo es log₂ 27 ≈ 4,755 bits cuando las 27 letras son equiprobables.</p>
+        </article>
+        <article class="panel tarjeta-teoria">
+          <h3>Fuentes con memoria</h3>
+          <div class="ecuacion">F<sub>k</sub> = H(X<sub>n</sub> | X<sub>n−k</sub> … X<sub>n−1</sub>)</div>
+          <p>Un idioma es una fuente de Markov: cada letra depende de las anteriores. F<sub>k</sub> no crece con k y tiende a la tasa de entropía H<sub>∞</sub>.</p>
+        </article>
+        <article class="panel tarjeta-teoria">
+          <h3>Suavizado aditivo</h3>
+          <div class="ecuacion">p̂<sub>α</sub>(x | s) = (c(sx) + α) / (c(s) + αM)</div>
+          <p>Evita probabilidades nulas (información infinita) para n-gramas no vistos. Aquí α = 0,5 y M = 27.</p>
+        </article>
+        <article class="panel tarjeta-teoria">
+          <h3>Divergencia KL y entropía cruzada</h3>
+          <div class="ecuacion">H(p, q) = H(p) + D(p ‖ q)</div>
+          <p>Codificar la fuente p con un código óptimo para q cuesta D(p ‖ q) ≥ 0 bits extra por símbolo (desigualdad de Gibbs).</p>
+        </article>
+        <article class="panel tarjeta-teoria">
+          <h3>Regla de decisión</h3>
+          <div class="ecuacion">Ĥ(x; M) = −(1/n) ∑ log₂ p̂<sub>M</sub>(x<sub>i</sub> | x<sub>i−k</sub>…x<sub>i−1</sub>)</div>
+          <p>Minimizar la entropía cruzada equivale a maximizar la verosimilitud: un clasificador bayesiano MAP con priors uniformes.</p>
+        </article>
+        <article class="panel tarjeta-teoria">
+          <h3>Codificación de la fuente</h3>
+          <div class="ecuacion">H(X) ≤ L̄ &lt; H(X) + 1</div>
+          <p>El código de Huffman alcanza la mínima longitud media L̄; su eficiencia es η = H / L̄.</p>
+        </article>
+        <article class="panel tarjeta-teoria">
+          <h3>Redundancia</h3>
+          <div class="ecuacion">R = 1 − H<sub>∞</sub> / log₂ M</div>
+          <p>La redundancia permite leer textos con letras borradas: el idioma funciona como un código corrector natural.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__fila">
+      <p><b>EntroLing</b> · Miguel Ángel Citarella Camargo y Juan David Serrano Ruiz · Teoría de la Información y Sistemas de Comunicación · Universidad Nacional de Colombia, sede Bogotá</p>
+      <p class="tenue">Corpus: Project Gutenberg (dominio público). Todo el cálculo ocurre en tu navegador.</p>
+    </div>
+  </footer>
+
+  <div id="cargando" class="cargando"><div class="spinner"></div><span>Cargando modelos…</span></div>
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

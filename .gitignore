@@ -1,0 +1,19 @@
+# Corpus descargado (se regenera con: python -m entroling.corpus)
+data/raw/
+data/procesado/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Vercel
+.vercel

@@ -1,0 +1,4 @@
+# El núcleo (preproceso, modelos, medidas, clasificador) solo usa la biblioteca estándar.
+# matplotlib se usa para generar las figuras de resultados/; pytest para las pruebas.
+matplotlib>=3.8
+pytest>=8.0
