@@ -75,7 +75,15 @@ def figuras(exp_idioma: dict, exp_autor: dict, fuentes: dict) -> None:
     except ImportError:
         print("  (matplotlib no instalado: se omiten las figuras)")
         return
-    colores = ["#9BA8AB", "#4A5C6A", "#253745", "#06141B"]
+    # Paleta Nebula (misma que la web)
+    plt.rcParams.update({
+        "figure.facecolor": "#FFF8F4", "axes.facecolor": "#FFF8F4",
+        "axes.edgecolor": "#DFB6B2", "axes.labelcolor": "#522B5B",
+        "xtick.color": "#854F6C", "ytick.color": "#854F6C",
+        "text.color": "#190019", "grid.color": "#DFB6B2",
+        "legend.frameon": False, "axes.spines.top": False, "axes.spines.right": False,
+    })
+    colores = ["#DFB6B2", "#854F6C", "#522B5B", "#2B124C"]
     for exp, nombre, titulo in [(exp_idioma, "exactitud_idioma.png", "Identificación de idioma"),
                                 (exp_autor, "exactitud_autor.png", "Atribución de autoría")]:
         fig, ax = plt.subplots(figsize=(6.5, 4))
@@ -83,23 +91,25 @@ def figuras(exp_idioma: dict, exp_autor: dict, fuentes: dict) -> None:
             ys = [r["exactitud"] * 100 for r in exp["resultados"] if r["k"] == k]
             ax.plot(exp["longitudes"], ys, "o-", color=c, label=f"orden k={k}")
         ax.set_xscale("log")
+        ax.set_xticks(exp["longitudes"], [str(n) for n in exp["longitudes"]])
+        ax.minorticks_off()
         ax.set_xlabel("longitud del texto n [caracteres]")
         ax.set_ylabel("exactitud [%]")
         ax.set_title(titulo)
-        ax.grid(alpha=.3)
+        ax.grid(alpha=.6)
         ax.legend()
         fig.tight_layout()
         fig.savefig(DIR_RES / nombre, dpi=150)
         plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(6.5, 4))
-    for (clave, f), c in zip(fuentes.items(), ["#06141B", "#253745", "#4A5C6A", "#9BA8AB", "#7a8a8f"]):
+    for (clave, f), c in zip(fuentes.items(), ["#190019", "#2B124C", "#522B5B", "#854F6C", "#C08A8E"]):
         F = f["medidas"]["F"]
         ax.plot(range(-1, len(F)), [H0] + F, "o-", label=f["nombre"], color=c)
     ax.set_xticks(range(-1, ORDEN_MAX + 1), ["H0"] + [f"F{k}" for k in range(ORDEN_MAX + 1)])
     ax.set_ylabel("bits / símbolo")
     ax.set_title("Entropía condicional por orden")
-    ax.grid(alpha=.3)
+    ax.grid(alpha=.6)
     ax.legend()
     fig.tight_layout()
     fig.savefig(DIR_RES / "entropias_por_orden.png", dpi=150)

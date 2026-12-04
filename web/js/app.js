@@ -8,8 +8,10 @@
 
 const ALFABETO = "abcdefghijklmnopqrstuvwxyz ";
 const M = ALFABETO.length; // 27
-const PALETA = ["#06141B", "#11212D", "#253745", "#4A5C6A", "#9BA8AB", "#CCD0CF"];
-const SERIES = ["#CCD0CF", "#9BA8AB", "#7E8E93", "#5F717E", "#4A5C6A"];
+// Paleta Nebula, de claro a oscuro
+const PALETA = ["#FBE4D8", "#DFB6B2", "#854F6C", "#522B5B", "#2B124C", "#190019"];
+const C = { fondo: "#FFF8F4", suave: "#DFB6B2", acento: "#854F6C", medio: "#522B5B", profundo: "#2B124C", tinta: "#190019", claro: "#FBE4D8" };
+const SERIES = ["#2B124C", "#854F6C", "#522B5B", "#C08A8E", "#190019"];
 const GUIONES = ["", "6 3", "2 3", "8 3 2 3", "1 2"];
 
 const estado = {
@@ -151,7 +153,7 @@ function colorEscala(t) {
   const a = PAL_RGB[i], b = PAL_RGB[i + 1];
   return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(",")})`;
 }
-const textoSobre = (t) => (t > 0.62 ? PALETA[0] : PALETA[5]);
+const textoSobre = (t) => (t > 0.45 ? C.claro : C.tinta);
 
 /* ------------------------------------------------------------------ gráficos SVG */
 const NS = "http://www.w3.org/2000/svg";
@@ -172,7 +174,7 @@ function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log1
 
 /** Barras horizontales. items: [{etiqueta, valor, destacado, tip}] */
 function barrasH(cont, items, { formato = (v) => fmt(v, 3), max } = {}) {
-  const W = 560, fila = 34, izq = 120, der = 70, H = items.length * fila + 26;
+  const W = 860, fila = 38, izq = 130, der = 70, H = items.length * fila + 26;
   const s = svg(W, H), vmax = max ?? niceMax(Math.max(...items.map((i) => i.valor)));
   const ancho = W - izq - der;
   for (let g = 0; g <= 5; g++) {
@@ -183,7 +185,7 @@ function barrasH(cont, items, { formato = (v) => fmt(v, 3), max } = {}) {
   items.forEach((it, i) => {
     const y = 6 + i * fila, w = Math.max(2, (it.valor / vmax) * ancho);
     txt(s, izq - 10, y + 18, it.etiqueta, { "text-anchor": "end", class: it.destacado ? "etq-fuerte" : "" });
-    el("rect", { x: izq, y: y + 4, width: w, height: fila - 12, rx: (fila - 12) / 2, fill: it.destacado ? PALETA[5] : PALETA[3], class: "barra", "data-tip": esc(it.tip ?? `${it.etiqueta}: ${formato(it.valor)}`) }, s);
+    el("rect", { x: izq, y: y + 4, width: w, height: fila - 12, rx: (fila - 12) / 2, fill: it.destacado ? C.profundo : C.suave, class: "barra", "data-tip": esc(it.tip ?? `${it.etiqueta}: ${formato(it.valor)}`) }, s);
     txt(s, izq + w + 8, y + 18, formato(it.valor), { class: it.destacado ? "etq-fuerte" : "" });
   });
   cont.replaceChildren(s); conTooltip(cont);
@@ -191,7 +193,7 @@ function barrasH(cont, items, { formato = (v) => fmt(v, 3), max } = {}) {
 
 /** Barras verticales (histograma). */
 function barrasV(cont, etiquetas, valores, { formato = (v) => pct(v, 2) } = {}) {
-  const W = 560, H = 230, izq = 38, abajo = 26, arriba = 8;
+  const W = 860, H = 240, izq = 38, abajo = 26, arriba = 8;
   const s = svg(W, H), vmax = niceMax(Math.max(...valores));
   const ancho = (W - izq - 6) / valores.length, alto = H - abajo - arriba;
   for (let g = 0; g <= 4; g++) {
@@ -201,7 +203,7 @@ function barrasV(cont, etiquetas, valores, { formato = (v) => pct(v, 2) } = {}) 
   }
   valores.forEach((v, i) => {
     const h = (v / vmax) * alto, x = izq + i * ancho;
-    el("rect", { x: x + 2, y: arriba + alto - h, width: ancho - 4, height: h, rx: 3, fill: PALETA[4], class: "barra", "data-tip": `${simbolo(etiquetas[i])}: ${formato(v)} · I = ${fmt(-Math.log2(v), 2)} bits` }, s);
+    el("rect", { x: x + 2, y: arriba + alto - h, width: ancho - 4, height: h, rx: 4, fill: C.acento, class: "barra", "data-tip": `${simbolo(etiquetas[i])}: ${formato(v)} · I = ${fmt(-Math.log2(v), 2)} bits` }, s);
     txt(s, x + ancho / 2, H - 8, simbolo(etiquetas[i]), { "text-anchor": "middle" });
   });
   txt(s, 2, 10, "%");
@@ -210,7 +212,7 @@ function barrasV(cont, etiquetas, valores, { formato = (v) => pct(v, 2) } = {}) 
 
 /** Líneas con eje x categórico. series: [{nombre, valores}] */
 function lineas(cont, etiquetasX, series, { ymin = 0, ymax, divisiones = 5, formatoY = (v) => fmt(v, 1), etiquetaX = "", formatoTip = (v) => fmt(v, 3) } = {}) {
-  const W = 560, H = 270, izq = 44, der = 14, arriba = 10, abajo = 40;
+  const W = 860, H = 300, izq = 44, der = 14, arriba = 10, abajo = 40;
   const s = svg(W, H), todos = series.flatMap((se) => se.valores.filter((v) => v != null));
   ymax = ymax ?? niceMax(Math.max(...todos));
   const ancho = W - izq - der, alto = H - arriba - abajo;
@@ -229,7 +231,7 @@ function lineas(cont, etiquetasX, series, { ymin = 0, ymax, divisiones = 5, form
     el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: color, "stroke-width": 2.2, "stroke-dasharray": se.guion ?? GUIONES[j % GUIONES.length], "stroke-linejoin": "round" }, s);
     se.valores.forEach((v, i) => {
       if (v == null) return;
-      el("circle", { cx: X(i), cy: Y(v), r: 4.5, fill: PALETA[1], stroke: color, "stroke-width": 2, class: "barra", "data-tip": esc(`${se.nombre} · ${etiquetasX[i]}: ${formatoTip(v)}`) }, s);
+      el("circle", { cx: X(i), cy: Y(v), r: 4.5, fill: C.fondo, stroke: color, "stroke-width": 2, class: "barra", "data-tip": esc(`${se.nombre} · ${etiquetasX[i]}: ${formatoTip(v)}`) }, s);
     });
   });
   const ley = document.createElement("div"); ley.className = "leyenda";
@@ -241,9 +243,10 @@ function lineas(cont, etiquetasX, series, { ymin = 0, ymax, divisiones = 5, form
 function mapaCalor(cont, matriz, filas, columnas, { formato = (v) => fmt(v, 3), max, min = 0, mostrarValores = true, tamCelda, tipFn, log = false } = {}) {
   const nF = filas.length, nC = columnas.length;
   const izq = Math.max(...filas.map((f) => f.length)) * 7.5 + 16, arriba = mostrarValores ? 30 : 22;
-  const cel = tamCelda ?? Math.min(84, (560 - izq) / nC);
+  const cel = tamCelda ?? Math.min(64, (860 - izq) / nC);
   const W = izq + cel * nC + 4, H = arriba + cel * nF + 4;
   const s = svg(W, H);
+  s.style.maxWidth = `${Math.round(W * 1.3)}px`; s.style.margin = "0 auto";
   const valores = matriz.flat().filter((v) => v != null && isFinite(v));
   const vmax = max ?? Math.max(...valores);
   const tr = (v) => (log ? Math.log10(Math.max(v, 1e-6)) : v);
@@ -284,14 +287,14 @@ function arbolHuffman(cont, codigo, probs) {
     for (const b of ["0", "1"]) {
       const h = n.hijos[b]; if (!h) continue;
       const [x2, y2] = P(h);
-      el("line", { x1: x, y1: y, x2, y2, stroke: PALETA[3], "stroke-width": 1.4 }, s);
-      txt(s, (x + x2) / 2 + (b === "0" ? -7 : 4), (y + y2) / 2 - 2, b, { style: "fill:#9BA8AB;font-size:10px" });
+      el("line", { x1: x, y1: y, x2, y2, stroke: C.suave, "stroke-width": 1.4 }, s);
+      txt(s, (x + x2) / 2 + (b === "0" ? -7 : 4), (y + y2) / 2 - 2, b, { style: `fill:${C.acento};font-size:10px` });
       dibujar(h);
     }
     if (n.simbolo != null) {
-      el("circle", { cx: x, cy: y, r: 11, fill: PALETA[5], "data-tip": esc(`${simbolo(n.simbolo)} · p = ${fmt(probs[n.simbolo], 4)} · código ${codigo[n.simbolo]}`) }, s);
-      txt(s, x, y + 4, simbolo(n.simbolo), { "text-anchor": "middle", style: "fill:#06141B;font-weight:600" });
-    } else el("circle", { cx: x, cy: y, r: 4, fill: PALETA[4] }, s);
+      el("circle", { cx: x, cy: y, r: 11, fill: C.profundo, "data-tip": esc(`${simbolo(n.simbolo)} · p = ${fmt(probs[n.simbolo], 4)} · código ${codigo[n.simbolo]}`) }, s);
+      txt(s, x, y + 4, simbolo(n.simbolo), { "text-anchor": "middle", style: `fill:${C.claro};font-weight:600` });
+    } else el("circle", { cx: x, cy: y, r: 4, fill: C.acento }, s);
   })(raiz);
   cont.replaceChildren(s); conTooltip(cont);
 }
@@ -313,6 +316,7 @@ async function analizar() {
   const k = +$("#orden").value;
   const tipo = estado.modo;
   const res = $("#resultado");
+  res.hidden = false;
   if (!preprocesar(texto)) {
     res.innerHTML = `<div class="vacio"><div class="vacio__icono">∅</div><p>Escribe o pega un texto con letras para analizarlo.</p></div>`;
     $("#detalle").hidden = true; return;
@@ -393,7 +397,7 @@ function initClasificar() {
   $("#analizar").addEventListener("click", analizar);
   $("#orden").addEventListener("change", () => { if (preprocesar($("#entrada").value)) analizar(); });
   $("#limpiar").addEventListener("click", () => {
-    $("#entrada").value = ""; actualizarContador(); $("#detalle").hidden = true;
+    $("#entrada").value = ""; actualizarContador(); $("#detalle").hidden = true; $("#resultado").hidden = true;
     $("#resultado").innerHTML = `<div class="vacio"><div class="vacio__icono">∑</div><p>El resultado aparecerá aquí.</p></div>`;
   });
   $("#archivo").addEventListener("change", (e) => {
@@ -491,7 +495,7 @@ function pintarExperimentos(reiniciar) {
   const L = E.longitudes, K = E.ordenes;
   const valor = (n, k, campo) => E.resultados.find((r) => r.n === n && r.k === k)[campo];
   const series = K.map((k) => ({ nombre: `k = ${k}`, valores: L.map((n) => valor(n, k, "exactitud") * 100) }));
-  if (E.huffman && E.huffman.length) series.push({ nombre: "Huffman (práctico)", valores: E.huffman.map((h) => h.exactitud * 100), color: "#4A5C6A", guion: "1 3" });
+  if (E.huffman && E.huffman.length) series.push({ nombre: "Huffman (práctico)", valores: E.huffman.map((h) => h.exactitud * 100), color: "#C08A8E", guion: "1 3" });
   const ymin = Math.floor(Math.min(...series.flatMap((s) => s.valores)) / 10) * 10;
   lineas($("#grafico-exactitud"), L.map(String), series, { ymin, ymax: 100, divisiones: Math.max(1, (100 - ymin) / 10), formatoY: (v) => fmt(v, 0) + "%", etiquetaX: "longitud del texto n [caracteres]", formatoTip: (v) => fmt(v, 1) + " %" });
   lineas($("#grafico-margen"), L.map(String), K.map((k) => ({ nombre: `k = ${k}`, valores: L.map((n) => valor(n, k, "margen_promedio")) })),

@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <meta name="theme-color" content="#06141B">
+  <meta name="theme-color" content="#FBE4D8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
@@ -37,11 +37,6 @@
   <main class="contenedor">
     <!-- ======================= CLASIFICAR ======================= -->
     <section id="clasificar" class="seccion activa">
-      <div class="intro">
-        <h1>¿En qué idioma está y quién lo escribió?</h1>
-        <p>Escribe o sube un texto. EntroLing mide cuántos <b>bits por símbolo</b> necesita el modelo de n-gramas de cada idioma (o autor) para describirlo y elige el que lo hace con menos:
-          <span class="formula">L̂ = arg min<sub>k</sub> Ĥ(x; M<sub>k</sub>)</span></p>
-      </div>
 
       <div class="rejilla rejilla--clasificar">
         <div class="panel">
@@ -76,7 +71,7 @@
           </div>
         </div>
 
-        <div class="panel panel--resultado" id="resultado" aria-live="polite">
+        <div class="panel panel--resultado" id="resultado" aria-live="polite" hidden>
           <div class="vacio">
             <div class="vacio__icono">∑</div>
             <p>El resultado aparecerá aquí.</p>
@@ -100,7 +95,7 @@
           <h3>Texto coloreado por información propia <span class="tenue">I(x) = −log₂ p(x | contexto)</span></h3>
           <div class="leyenda-calor"><span>0 bits</span><div class="barra-calor"></div><span>≥ 10 bits</span></div>
           <div id="texto-coloreado" class="texto-coloreado"></div>
-          <p class="nota">Según el modelo ganador. Las letras predecibles (oscuras) aportan poca información; las sorprendentes (claras), mucha. Pasa el cursor sobre una letra para ver su valor.</p>
+          <p class="nota">Según el modelo ganador. Las letras predecibles (claras) aportan poca información; las sorprendentes (oscuras), mucha. Pasa el cursor sobre una letra para ver su valor.</p>
         </div>
       </div>
     </section>
@@ -222,7 +217,7 @@
         </article>
         <article class="panel tarjeta-teoria">
           <h3>Suavizado aditivo</h3>
-          <div class="ecuacion">p̂<sub>α</sub>(x | s) = (c(sx) + α) / (c(s) + αM)</div>
+          <div class="ecuacion">p<sub>α</sub>(x | s) = (c(sx) + α) / (c(s) + αM)</div>
           <p>Evita probabilidades nulas (información infinita) para n-gramas no vistos. Aquí α = 0,5 y M = 27.</p>
         </article>
         <article class="panel tarjeta-teoria">
@@ -232,7 +227,7 @@
         </article>
         <article class="panel tarjeta-teoria">
           <h3>Regla de decisión</h3>
-          <div class="ecuacion">Ĥ(x; M) = −(1/n) ∑ log₂ p̂<sub>M</sub>(x<sub>i</sub> | x<sub>i−k</sub>…x<sub>i−1</sub>)</div>
+          <div class="ecuacion">Ĥ(x; M) = −(1/n) ∑ log₂ p<sub>M</sub>(x<sub>i</sub> | x<sub>i−k</sub>…x<sub>i−1</sub>)</div>
           <p>Minimizar la entropía cruzada equivale a maximizar la verosimilitud: un clasificador bayesiano MAP con priors uniformes.</p>
         </article>
         <article class="panel tarjeta-teoria">
